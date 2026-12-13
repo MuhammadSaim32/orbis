@@ -19,6 +19,6 @@ var portCmd = &cobra.Command{
 }
 
 func init() {
-	rootCmd.AddCommand(portCmd)
+	// rootCmd.AddCommand(portCmd)
 
 }

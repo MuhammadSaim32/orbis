@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+tasks:
+  release:build:
+    desc: Build Orbis release binary for Linux AMD64
+    cmds:
+      - GOOS=linux GOARCH=amd64 go build -o orbis_linux_amd64 .

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"golang.org/x/sys/unix"
 )
 
 func ListDisk() {
@@ -27,6 +29,7 @@ func ListDisk() {
 	}
 
 	var diskInfoSlice []DeviceInfo
+	partitionPahs := make(map[string][]string)
 
 	for _, item := range data {
 		fullPath := filepath.Join(path, item.Name())
@@ -55,6 +58,8 @@ func ListDisk() {
 			return
 		}
 
+		partitionPahs[item.Name()] = []string{}
+
 		diskInfoSlice = append(diskInfoSlice, DeviceInfo{
 			Name:   item.Name(),
 			Vendor: strings.TrimSpace(string(vender)),
@@ -63,9 +68,74 @@ func ListDisk() {
 		})
 	}
 
-	for _, item := range diskInfoSlice {
+	//we are using "/proc/mounts paht here so that we can get all the mount point and then find all the partion for the disk"
 
-		fmt.Printf("Name : %s | Vender : %s | Model :%s | Size : %v GB \n", item.Name, item.Vendor, item.Model, item.Size)
+	rawContent, err := os.ReadFile("/proc/mounts")
+
+	mountdata := string(rawContent)
+	lines := strings.Split(mountdata, "\n")
+	for _, value := range lines {
+		newdata := strings.Split(value, " ")[0]
+		mountpath := strings.Split(value, " ")
+		if len(mountpath) < 2 {
+			continue
+		}
+
+		for key := range partitionPahs {
+			if strings.Contains(newdata, key) {
+				partitionPahs[key] = append(partitionPahs[key], mountpath[1])
+			}
+		}
+
+	}
+
+	if err != nil {
+		return
+	}
+
+	type deviceSize struct {
+		remainginperncentage uint64
+		reaminginbytes       uint64
+	}
+	showmap := make(map[string]deviceSize)
+	var stat unix.Statfs_t
+	for key := range partitionPahs {
+		remainingPercent := uint64(0)
+		total := uint64(0)
+		availableBytes := uint64(0)
+		for _, value := range partitionPahs[key] {
+
+			err := unix.Statfs(value, &stat)
+			if err != nil {
+				return
+			}
+			availableBytes += uint64(stat.Bavail) * uint64(stat.Bsize)
+			total += uint64(stat.Blocks) * uint64(stat.Bsize)
+
+		}
+
+		if total == 0 {
+			showmap[key] = deviceSize{}
+			continue
+		}
+		remainingPercent = ((availableBytes * 100) / total)
+
+		showmap[key] = deviceSize{
+			remainginperncentage: remainingPercent,
+			reaminginbytes:       availableBytes,
+		}
+	}
+
+	for _, item := range diskInfoSlice {
+		fmt.Println("┌────────────────────────────")
+		fmt.Printf("│ Name:             %s\n", item.Name)
+		fmt.Printf("│ Vendor:           %s\n", item.Vendor)
+		fmt.Printf("│ Model:            %s\n", item.Model)
+		fmt.Printf("│ Size:             %d GB\n", item.Size)
+		fmt.Printf("│ Remaining:        %d%%\n", showmap[item.Name].remainginperncentage)
+		fmt.Printf("│ Remaining bytes:  %d\n", showmap[item.Name].reaminginbytes/(1024*1024))
+		fmt.Println("└────────────────────────────")
+		fmt.Println()
 	}
 
 }

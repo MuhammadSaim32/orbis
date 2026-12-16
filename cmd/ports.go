@@ -11,7 +11,7 @@ import (
 var portCmd = &cobra.Command{
 	Use:   "ports",
 	Short: "List active network ports",
-	Long:  "List active TCP network ports and their connection details from the Linux kernel.",
+	Long:  "List active ports",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
 		ports.ListPorts()
@@ -19,6 +19,6 @@ var portCmd = &cobra.Command{
 }
 
 func init() {
-	// rootCmd.AddCommand(portCmd)
+	rootCmd.AddCommand(portCmd)
 
 }

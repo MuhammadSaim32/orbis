@@ -27,6 +27,19 @@ Run Orbis:
 ./orbis_linux_amd64 device
 ```
 
+### Build from source
+
+Use Linux with Git and a Go toolchain that meets the version in [`go.mod`](go.mod) (currently Go 1.27.4). Go downloads the module dependencies on the first build, unless they are already cached.
+
+```bash
+git clone https://github.com/MuhammadSaim32/orbis.git
+cd orbis
+go build -o orbis .
+./orbis device
+```
+
+The commands below use the downloaded filename. If you built from source, use `./orbis` instead of `./orbis_linux_amd64`.
+
 ## Usage
 
 Orbis currently supports the following command:

@@ -13,6 +13,8 @@ Orbis is a Linux system inspection toolkit designed to bring essential system in
 
 ## Installation
 
+Choose one option: download a ready-to-run program below, or [build from source](#build-from-source) to compile it yourself. You do not need Go to run the downloaded program.
+
 Download the latest precompiled binary for Linux x86_64 from [GitHub Releases](https://github.com/MuhammadSaim32/orbis/releases/latest).
 
 Make the downloaded binary executable:
@@ -37,6 +39,8 @@ cd orbis
 go build -o orbis .
 ./orbis device
 ```
+
+`go build -o orbis .` compiles the Go source code in the current directory into an executable file named `orbis`. The last command runs that file.
 
 The commands below use the downloaded filename. If you built from source, use `./orbis` instead of `./orbis_linux_amd64`.
 

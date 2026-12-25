@@ -6,6 +6,7 @@ package cmd
 import (
 	"os"
 
+	"github.com/MuhammadSaim32/orbis/internals/banner"
 	"github.com/spf13/cobra"
 )
 
@@ -16,6 +17,7 @@ var rootCmd = &cobra.Command{
 }
 
 func Execute() {
+	banner.Display("v0.1.0")
 	err := rootCmd.Execute()
 	if err != nil {
 		os.Exit(1)

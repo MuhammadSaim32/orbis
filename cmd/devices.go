@@ -11,10 +11,10 @@ import (
 var deviceCmd = &cobra.Command{
 	Use:   "device",
 	Short: "List available storage devices",
-	Long:  "List information about available Linux block devices, including their names, vendors, models, and sizes.",
+	Long:  "List information about available Linux and Windows disks, including their names, vendors, models, and sizes.",
 	Args:  cobra.NoArgs,
-	Run: func(cmd *cobra.Command, args []string) {
-		devices.ListDisk()
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return devices.ListDisk()
 	},
 }
 

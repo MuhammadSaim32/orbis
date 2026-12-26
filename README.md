@@ -1,8 +1,8 @@
 # Orbis
 
-**Explore your Linux hardware and system resources using a single CLI.**
+**Explore your hardware and system resources using a single CLI.**
 
-Orbis is a Linux system inspection toolkit designed to bring essential system information into one place through a simple command-line interface.
+Orbis is a system inspection toolkit designed to bring essential system information into one place through a simple command-line interface.
 
 ## Features
 
@@ -51,6 +51,19 @@ Orbis currently supports the following command:
 ```bash
 ./orbis_linux_amd64 device
 ```
+
+On Windows, build from the repository root with Go and run the device command
+in PowerShell:
+
+```powershell
+go build -o orbis.exe .
+.\orbis.exe device
+```
+
+The Windows command uses Windows PowerShell and read-only CIM queries. It
+reports each physical disk once. Free space covers associated drive-letter
+volumes with known sizes. A disk without such volumes shows N/A. Other
+commands that read Linux system files still require Linux.
 
 ### Example Output
 

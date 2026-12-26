@@ -10,7 +10,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func ListDisk() {
+func ListDisk() error {
 
 	type DeviceInfo struct {
 		Name   string
@@ -24,8 +24,7 @@ func ListDisk() {
 	data, err := os.ReadDir(path)
 
 	if err != nil {
-		fmt.Println("Error reading block devices:", err)
-		return
+		return fmt.Errorf("read block devices: %w", err)
 	}
 
 	var diskInfoSlice []DeviceInfo
@@ -35,27 +34,24 @@ func ListDisk() {
 		fullPath := filepath.Join(path, item.Name())
 		vender, err := os.ReadFile(fullPath + "/device/vendor")
 		if err != nil {
-			fmt.Println("Error reading block devices:", err)
-			return
+			return fmt.Errorf("read block devices: %w", err)
 		}
 		model, err := os.ReadFile(fullPath + "/device/model")
 
 		if err != nil {
-			fmt.Println("Error reading block devices:", err)
-			return
+			return fmt.Errorf("read block devices: %w", err)
 		}
 
 		size, err := os.ReadFile(fullPath + "/size")
 
 		if err != nil {
-			fmt.Println("Error reading block devices:", err)
-			return
+			return fmt.Errorf("read block devices: %w", err)
 		}
 
 		sectors, err := strconv.Atoi(strings.TrimSpace(string(size)))
 
 		if err != nil {
-			return
+			return err
 		}
 
 		partitionPahs[item.Name()] = []string{}
@@ -90,7 +86,7 @@ func ListDisk() {
 	}
 
 	if err != nil {
-		return
+		return err
 	}
 
 	type deviceSize struct {
@@ -107,7 +103,7 @@ func ListDisk() {
 
 			err := unix.Statfs(value, &stat)
 			if err != nil {
-				return
+				return err
 			}
 			availableBytes += uint64(stat.Bavail) * uint64(stat.Bsize)
 			total += uint64(stat.Blocks) * uint64(stat.Bsize)
@@ -137,5 +133,5 @@ func ListDisk() {
 		fmt.Println("└────────────────────────────")
 		fmt.Println()
 	}
-
+	return nil
 }

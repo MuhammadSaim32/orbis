@@ -12,8 +12,8 @@ import (
 
 var rootCmd = &cobra.Command{
 	Use:   "orbis",
-	Short: "A universel Linux system utility",
-	Long:  "Orbis helps developers inspect and manage Linux system resources, including devices, processes, and network ports.",
+	Short: "Inspect system resources",
+	Long:  "Orbis helps developers inspect and manage system resources, including devices, processes, and network ports.",
 }
 
 func Execute() {
